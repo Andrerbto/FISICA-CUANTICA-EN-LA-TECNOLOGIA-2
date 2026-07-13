@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fundamentos Cuánticos · Tecnología Moderna</title>
+
+    <!-- MathJax para notación bra-ket y ecuaciones -->
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+                displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+                processEscapes: true
+            },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+    <style>
+        /* --- Reset y base --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+            background: #f5f9fc;
+            color: #1e2b3a;
+            line-height: 1.6;
+            padding: 2rem 1.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1, h2, h3 {
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            margin-top: 1.8rem;
+            margin-bottom: 0.8rem;
+        }
+        h1 {
+            font-size: 2.6rem;
+            background: linear-gradient(135deg, #0b2b44, #1a5f7a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            border-bottom: 3px solid #1a5f7a;
+            padding-bottom: 0.3rem;
+        }
+        h2 {
+            font-size: 1.9rem;
+            color: #0b2b44;
+            border-left: 6px solid #2a9d8f;
+            padding-left: 1rem;
+        }
+        h3 {
+            font-size: 1.4rem;
+            color: #1a5f7a;
+            margin-top: 1.2rem;
+        }
+
+        .subhead {
+            font-size: 1.1rem;
+            color: #2c4c6b;
+            margin-bottom: 2rem;
+            font-style: italic;
+        }
+
+        /* --- Tarjetas / secciones --- */
+        section {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 8px 24px rgba(0,20,40,0.08);
+            padding: 1.8rem 2.2rem;
+            margin-bottom: 2.5rem;
+            transition: box-shadow 0.2s;
+        }
+        section:hover {
+            box-shadow: 0 12px 32px rgba(0,20,40,0.12);
+        }
+
+        /* --- Imágenes --- */
+        .img-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            margin: 1.2rem 0 0.8rem;
+            align-items: center;
+            justify-content: center;
+        }
+        .img-container figure {
+            flex: 1 1 200px;
+            max-width: 320px;
+            margin: 0;
+            text-align: center;
+            background: #f0f6fb;
+            border-radius: 16px;
+            padding: 0.8rem 0.8rem 0.4rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .img-container img {
+            width: 100%;
+            height: auto;
+            border-radius: 12px;
+            display: block;
+        }
+        .img-container figcaption {
+            font-size: 0.85rem;
+            color: #2c5a7a;
+            margin-top: 0.4rem;
+            font-style: italic;
+        }
+
+        .img-wide {
+            max-width: 500px;
+            flex: 1 1 300px;
+        }
+
+        /* --- Tabla --- */
+        .table-wrap {
+            overflow-x: auto;
+            margin: 1.2rem 0 0.5rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+        th {
+            background: #0b2b44;
+            color: white;
+            font-weight: 500;
+            padding: 0.9rem 1rem;
+            text-align: left;
+        }
+        td {
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid #e2edf3;
+            vertical-align: top;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        tr:hover td {
+            background: #f2f8fc;
+        }
+
+        /* --- Ecuaciones destacadas --- */
+        .ecuacion {
+            background: #eef6fa;
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            margin: 0.8rem 0 1.2rem;
+            font-size: 1.1rem;
+            border-left: 4px solid #2a9d8f;
+            overflow-x: auto;
+        }
+        .ecuacion math {
+            font-size: 1.1rem;
+        }
+
+        /* --- Citas / analogías --- */
+        .analogia {
+            background: #f0f4fa;
+            border-radius: 12px;
+            padding: 0.9rem 1.5rem;
+            margin: 0.5rem 0 1rem;
+            border-left: 4px solid #e76f51;
+            color: #1f3b4e;
+            font-style: italic;
+        }
+        .analogia strong {
+            font-style: normal;
+            color: #b6533a;
+        }
+
+        /* --- Esfera de Bloch canvas --- */
+        .canvas-container {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 2rem;
+            margin: 1rem 0 0.5rem;
+        }
+        .canvas-container canvas {
+            background: #0f1e2b;
+            border-radius: 24px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+            max-width: 100%;
+            height: auto;
+        }
+        .canvas-caption {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        /* --- Listas --- */
+        ul {
+            margin: 0.5rem 0 1rem 1.8rem;
+        }
+        li {
+            margin-bottom: 0.4rem;
+        }
+
+        /* --- Responsive --- */
+        @media (max-width: 700px) {
+            body { padding: 1rem; }
+            section { padding: 1.2rem; }
+            h1 { font-size: 2rem; }
+            h2 { font-size: 1.5rem; }
+            .canvas-container { flex-direction: column; align-items: center; }
+            .img-container figure { flex: 1 1 100%; max-width: 100%; }
+        }
+        @media (max-width: 500px) {
+            table { font-size: 0.85rem; }
+            th, td { padding: 0.5rem 0.6rem; }
+        }
+
+        /* --- Footer --- */
+        footer {
+            margin-top: 3rem;
+            border-top: 1px solid #cbdae6;
+            padding-top: 1.5rem;
+            text-align: center;
+            color: #3e5b72;
+            font-size: 0.9rem;
+        }
+        footer a {
+            color: #1a5f7a;
+            text-decoration: none;
+        }
+        footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>⚛️ Mecánica Cuántica · Tecnología</h1>
+        <div class="subhead">
+            Fundamentos rigurosos y aplicaciones en producción — desde el formalismo de Dirac hasta los procesadores cuánticos.
+        </div>
+    </header>
+
+    <!-- ============ SECCIÓN 1: FUNDAMENTOS ============ -->
+    <section>
+        <h2>1. Fundamentos</h2>
+
+        <h3>Superposición</h3>
+        <p>
+            Un sistema cuántico puede existir en una combinación lineal de estados propios. Para un qubit:
+        </p>
+        <div class="ecuacion">
+            $$ |\psi\rangle = \alpha |0\rangle + \beta |1\rangle, \quad \alpha,\beta \in \mathbb{C}, \quad |\alpha|^2 + |\beta|^2 = 1 $$
+        </div>
+        <div class="analogia">
+            <strong>Analogía:</strong> La superposición es como tener un byte en estado $|0\rangle + |1\rangle$ antes de la medición, similar a un bit sin inicializar en un registro de CPU, pero con interferencia compleja y amplitudes de probabilidad.
+        </div>
+        <div class="img-container">
+            <figure>
+                <img src="https://www.sciencephoto.com/image/1039391/350wm/C0467819-Quantum_superposition_illustration-SPL.jpg" alt="Ilustración de superposición cuántica" loading="lazy" />
+                <figcaption>Representación conceptual de la superposición de los estados |0⟩ y |1⟩.[reference:0]</figcaption>
+            </figure>
+        </div>
+
+        <h3>Entrelazamiento</h3>
+        <p>
+            Dos o más partículas pueden correlacionarse de forma que el estado de una no puede describirse independientemente de la otra. El estado de Bell más simple:
+        </p>
+        <div class="ecuacion">
+            $$ |\Phi^+\rangle = \frac{1}{\sqrt{2}} \big( |00\rangle + |11\rangle \big) $$
+        </div>
+        <div class="analogia">
+            <strong>Analogía:</strong> Como dos dados que siempre muestran el mismo número al ser lanzados, pero con correlaciones que violan las desigualdades de Bell — un recurso clave para la criptografía y la computación.
+        </div>
+        <div class="img-container">
+            <figure>
+                <img src="https://www.sciencephoto.com/image/1318813/350wm/F0386294-Quantum_entanglement_conceptual_illustration-SPL.jpg" alt="Ilustración de entrelazamiento cuántico" loading="lazy" />
+                <figcaption>Dos partículas entrelazadas que interactúan a distancia, un fenómeno clave en la teoría cuántica.[reference:1]</figcaption>
+            </figure>
+        </div>
+
+        <h3>Efecto Túnel</h3>
+        <p>
+            Una partícula con energía $E$ puede atravesar una barrera de potencial $V_0 > E$ con probabilidad no nula. Para una barrera rectangular de ancho $L$, el coeficiente de transmisión es aproximadamente:
+        </p>
+        <div class="ecuacion">
+            $$ T \approx \exp\!\left( -2 \kappa L \right), \quad \kappa = \frac{\sqrt{2m(V_0 - E)}}{\hbar} $$
+        </div>
+        <div class="analogia">
+            <strong>Analogía:</strong> Como una pelota que atraviesa una pared sin romperla, pero con una probabilidad exponencialmente pequeña que en dispositivos como los transistores de túnel se convierte en un mecanismo de conmutación ultrarrápido.
+        </div>
+        <div class="img-container">
+            <figure>
+                <img src="https://www.sciencephoto.com/image/1170/350wm/A1300075-Quantum_tunneling-SPL.jpg" alt="Modelo computacional del efecto túnel" loading="lazy" />
+                <figcaption>Función de onda cuántica atrapada en un pozo de potencial; el efecto túnel permite "escapar" a la región prohibida.[reference:2]</figcaption>
+            </figure>
+        </div>
+    </section>
+
+    <!-- ============ SECCIÓN 2: APLICACIONES TANGIBLES ============ -->
+    <section>
+        <h2>2. Aplicaciones tangibles (Hardware &amp; Software)</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tecnología</th>
+                        <th>Principio cuántico usado</th>
+                        <th>Impacto tecnológico actual</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Semiconductores (FET, diodos)</strong></td>
+                        <td>Efecto túnel, bandas de energía</td>
+                        <td>Transistores de efecto túnel (TFET) reducen consumo en <em>chips de baja potencia</em>; dispositivos de memoria flash basados en túnel de carga.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Resonancia Magnética (MRI)</strong></td>
+                        <td>Spin nuclear, precesión de Larmor, transiciones entre niveles Zeeman</td>
+                        <td>Imágenes médicas de alta resolución sin radiación ionizante; espectroscopia RMN para química estructural.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>GPS / Relojes atómicos</strong></td>
+                        <td>Transiciones hiperfinas en átomos (cesio, rubidio)</td>
+                        <td>Sincronización de redes globales con precisión de nanosegundos; base de la navegación por satélite.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Láseres y LED</strong></td>
+                        <td>Emisión estimulada, inversión de población, confinamiento cuántico (pozos cuánticos)</td>
+                        <td>Comunicaciones ópticas (fibra), almacenamiento óptico, cirugía láser, lectores de código de barras.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Criptografía cuántica (QKD)</strong></td>
+                        <td>Entrelazamiento / no clonación</td>
+                        <td>Distribución de claves seguras en redes bancarias y gubernamentales (ya comercializada por empresas como ID Quantique).</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="img-container">
+            <figure>
+                <img src="https://www.sciencephoto.com/image/272153/350wm/M4300192-MRI_scanner-SPL.jpg" alt="Escáner de resonancia magnética" loading="lazy" />
+                <figcaption>Escáner de MRI: los imanes potentes alinean los spines nucleares para obtener imágenes diagnósticas.[reference:3]</figcaption>
+            </figure>
+            <figure>
+                <img src="https://www.sciencephoto.com/image/442136/350wm/C0118791-GPS_Satellite_over_Map-SPL.jpg" alt="Satélite GPS sobre un mapa" loading="lazy" />
+                <figcaption>Los satélites GPS dependen de relojes atómicos basados en transiciones cuánticas.[reference:4]</figcaption>
+            </figure>
+            <figure>
+                <img src="https://www.sciencephoto.com/image/617919/350wm/C0220620-Laser_beam-SPL.jpg" alt="Haz láser enfocado" loading="lazy" />
+                <figcaption>Los láseres operan por emisión estimulada, un fenómeno cuántico fundamental.[reference:5]</figcaption>
+            </figure>
+        </div>
+        <p style="margin-top: 0.6rem; font-size: 0.95rem; color: #2c4c6b;">
+            <em>Además, la metrología cuántica (sensores de campo magnético, gravitacionales) y los simuladores cuánticos están en fase de escalado industrial.</em>
+        </p>
+    </section>
+
+    <!-- ============ SECCIÓN 3: COMPUTACIÓN CUÁNTICA ============ -->
+    <section>
+        <h2>3. Computación cuántica</h2>
+        <p>
+            <strong>Bit clásico:</strong> estado binario $0$ o $1$.<br />
+            <strong>Qubit:</strong> estado vectorial en un espacio de Hilbert de dimensión 2, $|\psi\rangle = \alpha|0\rangle + \beta|1\rangle$, con continuidad de fase y amplitud.
+        </p>
+        <p>
+            La <strong>esfera de Bloch</strong> representa geométricamente cualquier estado puro de un qubit:
+            $$ |\psi\rangle = \cos\frac{\theta}{2}|0\rangle + e^{i\phi}\sin\frac{\theta}{2}|1\rangle $$
+            donde $\theta \in [0,\pi]$ y $\phi \in [0,2\pi)$.
+        </p>
+
+        <div class="img-container">
+            <figure class="img-wide">
+                <img src="https://www.sciencephoto.com/image/906032/350wm/C0382746-Qubit_illustration-SPL.jpg" alt="Ilustración de la esfera de Bloch" loading="lazy" />
+                <figcaption>Esfera de Bloch: el polo norte es |1⟩, el polo sur |0⟩, y cualquier otro punto es una superposición.[reference:6]</figcaption>
+            </figure>
+            <figure>
+                <img src="https://upload.wikimedia.org/wikipedia/commons/1/17/DWave_128chip.jpg" alt="Chip cuántico de 128 qubits de D-Wave" loading="lazy" />
+                <figcaption>Procesador superconductor de 128 qubits de D-Wave, montado en un portamuestras.[reference:7]</figcaption>
+            </figure>
+        </div>
+
+        <div class="canvas-container">
+            <canvas id="blochCanvas" width="300" height="300"></canvas>
+            <div class="canvas-caption">
+                <p><strong>Esfera de Bloch (interactiva):</strong> El vector azul representa un estado cuántico arbitrario. Los polos $|0\rangle$ y $|1\rangle$ son los estados base. Un bit clásico solo puede estar en los polos, mientras que un qubit puede apuntar a cualquier punto de la superficie.</p>
+                <p style="font-size: 0.9rem; color: #2c5a7a;">La fase $\phi$ produce interferencia, ausente en bits clásicos.</p>
+            </div>
+        </div>
+
+        <p>
+            <em>Ventaja cuántica:</em> La capacidad de estar en superposición y entrelazarse permite procesar información en paralelo exponencial, aunque la medición colapsa el estado y limita la extracción de información.
+        </p>
+    </section>
+
+    <!-- ============ SECCIÓN 4: DESCOHERENCIA ============ -->
+    <section>
+        <h2>4. El desafío de la decoherencia</h2>
+        <p>
+            La interacción con el entorno (ruido térmico, campos electromagnéticos, fluctuaciones) provoca la pérdida de coherencia de fase y amplitud. Matemáticamente, el estado puro evoluciona a un estado mixto, destruyendo la superposición y el entrelazamiento.
+        </p>
+        <p>
+            En procesadores actuales como <strong>IBM Osprey</strong> (433 qubits) o <strong>Google Sycamore</strong> (53 qubits), los tiempos de coherencia ($T_1, T_2$) son del orden de microsegundos a milisegundos, lo que limita la profundidad de los circuitos cuánticos. Las tasas de error por puerta lógica rondan el $10^{-3}$ – $10^{-2}$.
+        </p>
+        <div class="ecuacion">
+            $$ \rho(t) = \sum_i p_i |\psi_i(t)\rangle\langle\psi_i(t)| \quad \text{(decoherencia → matriz densidad)} $$
+        </div>
+        <p>
+            Para mitigarlo se utilizan <strong>códigos de corrección de errores cuánticos</strong> (QEC). El <strong>código de superficie</strong> (Surface Code) es el más prometedor: distribuye la información lógica en una red 2D de qubits físicos, midiendo síndromes de estabilizadores para detectar y corregir errores sin colapsar el estado lógico. Se estima que se necesitan cientos o miles de qubits físicos por qubit lógico para lograr una tasa de error suficientemente baja.
+        </p>
+        <div class="analogia">
+            <strong>Analogía:</strong> La decoherencia es como intentar leer un libro en una habitación con corrientes de aire que mueven las páginas constantemente; los códigos de superficie son un sistema de marcapáginas redundantes que permiten reconstruir el texto original.
+        </div>
+        <div class="img-container">
+            <figure>
+                <img src="https://www.sciencephoto.com/image/3830/350wm/A4000027-Decoherence_in_quantum_computing-SPL.jpg" alt="Gráfico 3D de decoherencia en computación cuántica" loading="lazy" />
+                <figcaption>Gráfico tridimensional que muestra cómo la decoherencia afecta al estado del qubit, provocando la pérdida de información.[reference:8]</figcaption>
+            </figure>
+        </div>
+    </section>
+
+    <!-- ============ SECCIÓN 5: FUTURO INMEDIATO ============ -->
+    <section>
+        <h2>5. Futuro inmediato (próximos 5 años)</h2>
+        <p><strong>Tres tecnologías cuánticas que veremos en el mercado antes de 2030:</strong></p>
+        <ul>
+            <li>
+                <strong>Metrología cuántica (sensores de alta precisión):</strong> Relojes atómicos portátiles, magnetómetros basados en centros de vacante de nitrógeno en diamante (NV centers) para resonancia magnética de campo cercano, y gravímetros cuánticos para exploración geológica y navegación inercial.
+            </li>
+            <li>
+                <strong>Distribución Cuántica de Claves (QKD) integrada en redes 5G/6G:</strong> Enlaces de fibra óptica y satelitales con protocolos BB84 o E91, garantizando seguridad incondicional frente a ordenadores cuánticos futuros. Empresas como Toshiba y ID Quantique ya ofrecen sistemas comerciales; su integración en infraestructuras de telecomunicaciones se acelerará.
+            </li>
+            <li>
+                <strong>Simuladores cuánticos de materiales:</strong> Procesadores de ~100 qubits con fidelidad media-alta (ruido controlado) utilizados por laboratorios farmacéuticos y de baterías para simular reacciones químicas y propiedades electrónicas que son intratables con supercomputadores clásicos. Se espera una primera generación de "ordenadores cuánticos de propósito especial" para química computacional.
+            </li>
+        </ul>
+        <div class="img-container">
+            <figure>
+                <img src="https://www.sciencephoto.com/image/1057804/350wm/C0474209-Quantum_cryptography_conceptual_illustration-SPL.jpg" alt="Ilustración conceptual de criptografía cuántica" loading="lazy" />
+                <figcaption>La criptografía cuántica (QKD) usa principios como el entrelazamiento para garantizar seguridad incondicional.[reference:9]</figcaption>
+            </figure>
+        </div>
+        <p>
+            Además, veremos avances en <em>computación cuántica híbrida</em> (HPC + QPU) y en la estandarización de algoritmos post-cuánticos para criptografía clásica, como NIST ya ha seleccionado.
+        </p>
+    </section>
+
+    <!-- ============ FOOTER ============ -->
+    <footer>
+        <p>
+            ⚡ Contenido basado en el formalismo de Dirac y la ecuación de Schrödinger. 
+            Sin misticismo — solo física y aplicaciones industriales.
+            <br />
+            <span style="opacity:0.7;">Documento preparado para GitHub Pages · 2025</span>
+        </p>
+    </footer>
+
+    <!-- ============ SCRIPT: ESFERA DE BLOCH (Canvas 3D simple) ============ -->
+    <script>
+        (function() {
+            const canvas = document.getElementById('blochCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const W = canvas.width, H = canvas.height;
+            const cx = W / 2, cy = H / 2;
+            const radius = 120;
+
+            // Función para dibujar la esfera, ejes y vector
+            function drawBloch(theta, phi) {
+                ctx.clearRect(0, 0, W, H);
+
+                // --- Fondo ---
+                ctx.fillStyle = '#0f1e2b';
+                ctx.fillRect(0, 0, W, H);
+
+                // --- Gradiente para la esfera (3D simulado) ---
+                const grad = ctx.createRadialGradient(cx - 30, cy - 30, 10, cx, cy, radius);
+                grad.addColorStop(0, '#3a6c8c');
+                grad.addColorStop(0.7, '#1f4058');
+                grad.addColorStop(1, '#0b1c2a');
+                ctx.beginPath();
+                ctx.arc(cx, cy, radius, 0, 2 * Math.PI);
+                ctx.fillStyle = grad;
+                ctx.fill();
+                ctx.strokeStyle = '#6a9fc7';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                // --- Meridianos (círculos) ---
+                ctx.strokeStyle = '#3a6c8c';
+                ctx.lineWidth = 0.8;
+                for (let i = 0; i < 3; i++) {
+                    ctx.beginPath();
+                    ctx.ellipse(cx, cy, radius * (i === 0 ? 1 : 0.6), radius * (i === 0 ? 0.6 : 1), 0, 0, 2 * Math.PI);
+                    ctx.stroke();
+                }
+                // Meridianos adicionales
+                ctx.beginPath();
+                ctx.ellipse(cx, cy, radius * 0.85, radius * 0.4, 0.4, 0, 2 * Math.PI);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.ellipse(cx, cy, radius * 0.4, radius * 0.85, -0.4, 0, 2 * Math.PI);
+                ctx.stroke();
+
+                // --- Ejes X, Y, Z ---
+                const arrowLen = radius + 20;
+                ctx.strokeStyle = '#b0d0e8';
+                ctx.lineWidth = 1.8;
+                // Z (vertical)
+                ctx.beginPath();
+                ctx.moveTo(cx, cy - radius - 5);
+                ctx.lineTo(cx, cy - radius - 22);
+                ctx.stroke();
+                ctx.fillStyle = '#b0d0e8';
+                ctx.font = 'bold 16px sans-serif';
+                ctx.fillText('Z', cx + 6, cy - radius - 18);
+                // X (horizontal)
+                ctx.beginPath();
+                ctx.moveTo(cx + radius + 5, cy);
+                ctx.lineTo(cx + radius + 22, cy);
+                ctx.stroke();
+                ctx.fillText('X', cx + radius + 24, cy + 6);
+                // Y (diagonal, hacia adelante abajo)
+                ctx.beginPath();
+                ctx.moveTo(cx + radius * 0.6, cy + radius * 0.6 + 5);
+                ctx.lineTo(cx + radius * 0.6 + 16, cy + radius * 0.6 + 18);
+                ctx.stroke();
+                ctx.fillText('Y', cx + radius * 0.6 + 18, cy + radius * 0.6 + 24);
+
+                // --- Marcas de polos |0> y |1> ---
+                ctx.fillStyle = '#f0c080';
+                ctx.font = 'bold 14px sans-serif';
+                ctx.fillText('|0⟩', cx - 28, cy - radius - 10);
+                ctx.fillText('|1⟩', cx - 28, cy + radius + 22);
+
+                // --- Vector estado (calculado a partir de theta, phi) ---
+                const thetaRad = theta;
+                const phiRad = phi;
+                const rVec = radius * 0.85;
+                const xVec = rVec * Math.sin(thetaRad) * Math.cos(phiRad);
+                const yVec = rVec * Math.sin(thetaRad) * Math.sin(phiRad);
+                const zVec = rVec * Math.cos(thetaRad);
+
+                // Proyección isométrica simple: (x, y, z) -> (cx + x, cy - z*0.7 + y*0.4)
+                const px = cx + xVec;
+                const py = cy - zVec * 0.7 + yVec * 0.4;
+
+                // Dibujar vector
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(px, py);
+                ctx.strokeStyle = '#4fc3f7';
+                ctx.lineWidth = 3.5;
+                ctx.stroke();
+                // Punto final
+                ctx.beginPath();
+                ctx.arc(px, py, 7, 0, 2 * Math.PI);
+                ctx.fillStyle = '#4fc3f7';
+                ctx.fill();
+                ctx.shadowColor = '#4fc3f7';
+                ctx.shadowBlur = 12;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+
+                // Etiqueta del vector
+                ctx.fillStyle = '#b3e5fc';
+                ctx.font = 'bold 14px sans-serif';
+                ctx.fillText('|ψ⟩', px + 12, py - 6);
+            }
+
+            // Ángulos iniciales (un estado superposición típico)
+            let theta = Math.PI / 2.5;  // ~72°
+            let phi = Math.PI / 3;      // 60°
+            drawBloch(theta, phi);
+
+            // Pequeña animación suave para mostrar variación (opcional)
+            let t = 0;
+            function animate() {
+                t += 0.008;
+                theta = Math.PI / 2.5 + 0.4 * Math.sin(t * 0.6);
+                phi = Math.PI / 3 + 0.6 * Math.sin(t * 0.4 + 0.5);
+                drawBloch(theta, phi);
+                requestAnimationFrame(animate);
+            }
+            // Comentar la siguiente línea si se prefiere estático:
+            // animate();
+
+            // También redibujar al redimensionar (pero el canvas es fijo)
+        })();
+    </script>
+
+</body>
+</html>
